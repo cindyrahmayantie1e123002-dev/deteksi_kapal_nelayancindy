@@ -4,7 +4,6 @@ import tempfile
 
 from theme import apply_theme
 
-import cv2
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -67,6 +66,15 @@ def load_nms():
 def load_model(path):
     from ultralytics import YOLO
     return YOLO(path)
+
+
+def draw(result):
+    """Menggambar kotak deteksi dengan label berukuran kecil dan rapi."""
+    try:
+        im = result.plot(line_width=2, font_size=9)
+    except TypeError:
+        im = result.plot(line_width=2)
+    return im[:, :, ::-1]
 
 
 def run_predict(model, rgb, conf, iou):
@@ -133,8 +141,14 @@ with st.sidebar:
 
 model = None
 if os.path.exists(MODEL_PATH):
-    model = load_model(MODEL_PATH)
-    st.sidebar.success("Model siap digunakan")
+    try:
+        model = load_model(MODEL_PATH)
+        st.sidebar.success("Model siap digunakan")
+    except Exception:
+        st.sidebar.error(
+            "Model gagal dimuat. Penyebab paling umum: versi Python tidak sesuai. "
+            "Pastikan aplikasi memakai Python 3.11."
+        )
 else:
     st.sidebar.error("Model tidak ditemukan. Pastikan file models/best.pt ada di repositori.")
 
@@ -161,7 +175,7 @@ with tab_gambar:
             scores = hasil.boxes.conf.cpu().numpy()
         else:
             pred, scores = np.zeros((0, 4)), np.zeros(0)
-        st.image(hasil.plot()[:, :, ::-1], caption=f"{len(pred)} kapal terdeteksi", use_container_width=True)
+        st.image(draw(hasil), caption=f"{len(pred)} kapal terdeteksi", width=600)
         c1, c2 = st.columns(2)
         c1.metric("Jumlah kapal terdeteksi", len(pred))
         c2.metric("Confidence rata-rata", fmt(float(scores.mean())) if len(scores) else "-")
@@ -185,6 +199,7 @@ with tab_video:
     elif model is None:
         st.error("Model belum tersedia.")
     elif st.button("Proses video"):
+        import cv2  # dimuat di sini agar error OpenCV tidak menghentikan seluruh aplikasi
         tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4")
         tmp.write(video.getvalue())
         tmp.close()
@@ -229,7 +244,7 @@ with tab_nms:
         kolom = st.columns(len(NMS_LIST))
         for col, thr in zip(kolom, NMS_LIST):
             r = run_predict(model, arr, conf, thr)
-            col.image(r.plot()[:, :, ::-1], caption=f"NMS {fmt(thr, 2)}: {len(r.boxes)} kapal", use_container_width=True)
+            col.image(draw(r), caption=f"NMS {fmt(thr, 2)}: {len(r.boxes)} kapal", use_container_width=True)
         st.caption("Ambang rendah membuang lebih banyak kotak. Ambang tinggi mempertahankan lebih banyak kotak, termasuk kotak ganda.")
 
 # ---------- Evaluasi model ----------
