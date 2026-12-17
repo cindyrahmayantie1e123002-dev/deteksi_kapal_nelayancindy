@@ -52,6 +52,23 @@ h1, h2, h3, h4 { color: #0A2F6E; letter-spacing: -0.2px; }
   border-radius: 10px; color: #4A3B00; font-size: 14px; }
 .footer { color: #7A8799; font-size: 12.5px; text-align: center; margin-top: 34px;
   border-top: 1px solid #E3EAF5; padding-top: 14px; }
+
+/* Warna slider: biru dan kuning, bukan merah bawaan Streamlit */
+[data-testid="stSlider"] [role="slider"] { background-color: #FFC629 !important; border: 2px solid #1E5BB8 !important; box-shadow: 0 2px 6px rgba(10,47,110,.25) !important; }
+[data-testid="stSlider"] [data-testid="stThumbValue"] { color: #0A2F6E !important; font-weight: 700; }
+[data-testid="stSlider"] [style*="255, 75, 75"], [data-testid="stSlider"] [style*="rgb(255, 75, 75)"] { background-color: #1E5BB8 !important; background: #1E5BB8 !important; }
+[data-testid="stSlider"] [style*="rgba(255, 75, 75"] { background-color: #1E5BB8 !important; }
+
+/* Kotak status di sidebar: biru muda, bukan hijau atau merah bawaan */
+[data-testid="stSidebar"] [data-testid="stAlert"] { background: #E8F1FB !important; color: #0A2F6E !important; border: 1px solid #C9DBF3 !important; border-left: 4px solid #1E5BB8 !important; border-radius: 10px !important; }
+[data-testid="stSidebar"] [data-testid="stAlert"] p { color: #0A2F6E !important; font-weight: 600; }
+
+/* Progress bar video: kuning */
+[data-testid="stProgress"] > div > div > div > div { background-color: #FFC629 !important; }
+
+/* Tombol unggah: warna biru saat hover atau fokus */
+[data-testid="stFileUploaderDropzone"] { border-color: #C9DBF3 !important; background: #F4F8FE !important; }
+[data-testid="stFileUploaderDropzone"]:hover { border-color: #1E5BB8 !important; }
 </style>
 """
 
